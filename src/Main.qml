@@ -5,6 +5,7 @@ import Qt5Compat.GraphicalEffects
 import SddmComponents
 import SleexUiKit.Widgets
 import SleexUiKit.Appearance
+import "components"
 
 Item {
     id: root
@@ -15,22 +16,15 @@ Item {
     property bool wrongPassword: false
     property int selectedDE: 0
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: {
-            var now = new Date()
-            timeText.text = Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat))
-        }
+    component ThemeColorAnim: ColorAnimation {
+        duration: 300
+        easing.type: Easing.InOutQuad
     }
 
-    Component.onCompleted: {
-        var users = []
-        for (var i = 0; i < userModel.rowCount(); i++) {
-            users.push(userModel.data(userModel.index(i, 0), Qt.UserRole + 1))
-        }
-        root.detectedUsers = users
+    UserThemeLoader {
+        id: userThemeLoader
+        username: root.detectedUsers[userComboBox.currentIndex] || ""
+        defaultWallpaper: Qt.resolvedUrl("backgrounds/twentySix.jpg")3        root.detectedUsers = users
 
         var sessions = []
         for (var j = 0; j < sessionModel.rowCount(); j++) {
@@ -47,12 +41,11 @@ Item {
         id: bgWindow
         anchors.fill: parent
 
-        WallpaperDisplay {
+        WallpaperTransition {
             id: backgroundImage
             anchors.fill: parent
-            // source: Config.options.background.wallpaperPath
-            // TODO: make this dynamic based on a config file
-            source: Qt.resolvedUrl("backgrounds/twentySix.jpg")
+            source: userThemeLoader.wallpaperSource
+            fallbackSource: userThemeLoader.defaultWallpaper
         }
 
         StyledText {
@@ -64,6 +57,8 @@ Item {
             color: Appearance.colors.colPrimary
             text: Qt.formatTime(new Date(), Qt.locale().timeFormat(Locale.ShortFormat))
             font.pixelSize: 100
+
+            Behavior on color { ThemeColorAnim {} }
         }
 
         StyledText {
@@ -72,6 +67,8 @@ Item {
             color: Appearance.colors.colOnSurfaceVariant
             text: Qt.formatDate(new Date(), Qt.locale().dateFormat(Locale.LongFormat))
             font.pixelSize: 32
+
+            Behavior on color { ThemeColorAnim {} }
         }
     }
 
@@ -95,6 +92,8 @@ Item {
                 height: 70
                 radius: Appearance.rounding.full
                 color: Appearance.colors.colLayer0
+
+                Behavior on color { ThemeColorAnim {} }
 
                 property int shakeOffset: 0
                 transform: Translate { x: passwordContainer.shakeOffset }
@@ -124,6 +123,8 @@ Item {
                             iconSize: 20
                             color: Appearance.colors.colOnLayer0
                             anchors.centerIn: parent
+
+                            Behavior on color { ThemeColorAnim {} }
                         }
 
                         onClicked: {
@@ -142,6 +143,9 @@ Item {
                         border.color: root.wrongPassword ? Appearance.m3colors.m3error : "transparent"
                         border.width: 1
 
+                        Behavior on color { ThemeColorAnim {} }
+                        Behavior on border.color { ThemeColorAnim {} }
+
                         StyledTextInput {
                             id: passwordInput
                             anchors.fill: parent
@@ -154,6 +158,8 @@ Item {
                             echoMode: TextInput.Password
                             inputMethodHints: Qt.ImhSensitiveData
 
+                            Behavior on color { ThemeColorAnim {} }
+
                             onTextChanged: root.wrongPassword = false
                             onAccepted: submitLogin()
 
@@ -163,12 +169,9 @@ Item {
                                 color: Appearance.colors.colSubtext
                                 font.pixelSize: 15
                                 visible: parent.text.length === 0
-                            }
-                        }
 
-                        NumberAnimation on border.color {
-                            duration: 300
-                            easing.type: Easing.InOutQuad
+                                Behavior on color { ThemeColorAnim {} }
+                            }
                         }
                     }
 
@@ -185,6 +188,8 @@ Item {
                             iconSize: 24
                             color: Appearance.colors.colOnPrimary
                             anchors.centerIn: parent
+
+                            Behavior on color { ThemeColorAnim {} }
                         }
 
                         onClicked: submitLogin()
@@ -202,6 +207,8 @@ Item {
                 width: leftLayout.implicitWidth + 24 
                 radius: Appearance.rounding.full
                 color: Appearance.colors.colLayer0
+
+                Behavior on color { ThemeColorAnim {} }
 
                 RowLayout {
                     id: leftLayout
@@ -236,6 +243,8 @@ Item {
                 color: Appearance.colors.colLayer0
                 radius: Appearance.rounding.full
 
+                Behavior on color { ThemeColorAnim {} }
+
                 RowLayout {
                     anchors.fill: parent
                     anchors.margins: 10
@@ -252,6 +261,8 @@ Item {
                             iconSize: 20
                             color: Appearance.colors.colOnLayer0
                             anchors.centerIn: parent
+
+                            Behavior on color { ThemeColorAnim {} }
                         }
                         onClicked: sddm.suspend()
                     }
@@ -267,6 +278,8 @@ Item {
                             iconSize: 20
                             anchors.centerIn: parent
                             color: Appearance.colors.colOnLayer0
+
+                            Behavior on color { ThemeColorAnim {} }
                         }
                         onClicked: sddm.reboot()
                     }
@@ -283,6 +296,8 @@ Item {
                             iconSize: 20
                             anchors.centerIn: parent
                             color: Appearance.colors.colOnLayer0
+
+                            Behavior on color { ThemeColorAnim {} }
                         }
                         onClicked: sddm.powerOff()
                     }
