@@ -24,7 +24,25 @@ Item {
     UserThemeLoader {
         id: userThemeLoader
         username: root.detectedUsers[userComboBox.currentIndex] || ""
-        defaultWallpaper: Qt.resolvedUrl("backgrounds/twentySix.jpg")3        root.detectedUsers = users
+        defaultWallpaper: Qt.resolvedUrl("backgrounds/twentySix.jpg")
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            var now = new Date()
+            timeText.text = Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat))
+        }
+    }
+
+    Component.onCompleted: {
+        var users = []
+        for (var i = 0; i < userModel.rowCount(); i++) {
+            users.push(userModel.data(userModel.index(i, 0), Qt.UserRole + 1))
+        }
+        root.detectedUsers = users
 
         var sessions = []
         for (var j = 0; j < sessionModel.rowCount(); j++) {
